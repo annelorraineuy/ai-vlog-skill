@@ -1,0 +1,12 @@
+{
+  "name": "family-vlog-reel-skills",
+  "description": "The family vlog reel skill for Claude",
+  "owner": { "name": "annelorraineuy" },
+  "plugins": [
+    {
+      "name": "family-vlog-reel",
+      "source": "./",
+      "description": "Turn family phone videos into a warm vertical reel for Instagram, TikTok or YouTube Shorts."
+    }
+  ]
+}
