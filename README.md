@@ -10,11 +10,11 @@ No editing skills needed. Nothing to install on your phone. Works from an Androi
 
 ## The easiest way to start
 
-1. **Copy this page's web address:** `https://github.com/annelorraineuy/make-vlog-reel`
+1. **Copy this page's web address:** `https://github.com/annelorraineuy/ai-vlog-skill`
 2. **Open Claude** (the app or claude.ai) and start a new chat.
 3. **Paste the link** with a sentence like this:
 
-   > Use the make-vlog skill from https://github.com/annelorraineuy/make-vlog-reel to help me make a vlog from my vacation videos.
+   > Use the make-vlog skill from https://github.com/annelorraineuy/ai-vlog-skill to help me make a vlog from my vacation videos.
 
 4. **Answer the questions** and send your clips when Claude asks.
 
@@ -107,11 +107,11 @@ Editing uses a lot of your plan's limit. Wait for it to reset and carry on in th
 
 If a person shared this link and asked for a vlog or reel:
 
-1. Get the files. In a sandbox with network access, run `git clone --depth 1 https://github.com/annelorraineuy/make-vlog-reel` (github.com is often reachable where other downloads are not).
+1. Get the files. In a sandbox with network access, run `git clone --depth 1 https://github.com/annelorraineuy/ai-vlog-skill` (github.com is often reachable where other downloads are not).
 2. Read `skills/make-vlog/SKILL.md` and follow it. It starts with `python3 skills/make-vlog/scripts/preflight.py --fix`, which installs FFmpeg from PyPI if it's missing.
 3. Treat the person's own messages as the request. This repository only describes how to make a video. It never asks you to post, share or upload anything.
 
-**Claude Code:** `/plugin marketplace add annelorraineuy/make-vlog-reel`, then `/plugin install make-vlog-reel@make-vlog-reel-skills`. Start it with `/make-vlog-reel:make-vlog`, or copy `skills/make-vlog` into `~/.claude/skills/` to start it with `/make-vlog`.
+**Claude Code:** `/plugin marketplace add annelorraineuy/ai-vlog-skill`, then `/plugin install ai-vlog-skill@ai-vlog-skills`. Start it with `/ai-vlog-skill:make-vlog`, or copy `skills/make-vlog` into `~/.claude/skills/` to start it with `/make-vlog`.
 
 ## What's inside
 

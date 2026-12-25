@@ -1,12 +1,12 @@
 {
-  "name": "make-vlog-reel-skills",
+  "name": "ai-vlog-skills",
   "description": "The make-vlog skill for Claude",
   "owner": {
     "name": "annelorraineuy"
   },
   "plugins": [
     {
-      "name": "make-vlog-reel",
+      "name": "ai-vlog-skill",
       "source": "./",
       "description": "Turn your phone videos into a warm vlog-style vertical reel for Instagram, TikTok or YouTube Shorts."
     }
