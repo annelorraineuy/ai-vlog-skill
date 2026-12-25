@@ -1,4 +1,4 @@
-"""Shared helpers for the family-vlog-reel skill.
+"""Shared helpers for the make-vlog skill.
 
 Import from the other scripts, or from your own build script:
 

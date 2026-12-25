@@ -15,8 +15,9 @@ Send these as written (translate if the person writes in another language). Skip
 >    b) One day or outing
 >    c) Everyday moments
 >    d) A special day, like a birthday or holiday
+>    e) Something else (tell me)
 > 3. **Who will see it?**
->    a) Family and friends, so faces are fine *(default)*
+>    a) Friends and family, so faces are fine *(default)*
 >    b) A public account, so I'll hide the kids' faces (backs of heads, hands, scenery)
 > 4. **How long?**
 >    a) About 30 seconds

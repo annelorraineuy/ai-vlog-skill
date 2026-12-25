@@ -1,12 +1,14 @@
 {
-  "name": "family-vlog-reel-skills",
-  "description": "The family vlog reel skill for Claude",
-  "owner": { "name": "annelorraineuy" },
+  "name": "make-vlog-reel-skills",
+  "description": "The make-vlog skill for Claude",
+  "owner": {
+    "name": "annelorraineuy"
+  },
   "plugins": [
     {
-      "name": "family-vlog-reel",
+      "name": "make-vlog-reel",
       "source": "./",
-      "description": "Turn family phone videos into a warm vertical reel for Instagram, TikTok or YouTube Shorts."
+      "description": "Turn your phone videos into a warm vlog-style vertical reel for Instagram, TikTok or YouTube Shorts."
     }
   ]
 }

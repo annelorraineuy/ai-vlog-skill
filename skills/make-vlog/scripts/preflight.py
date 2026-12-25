@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Setup check for the family-vlog-reel skill. Run it before anything else.
+"""Setup check for the make-vlog skill. Run it before anything else.
 
     python3 scripts/preflight.py          # check only
     python3 scripts/preflight.py --fix    # also install what's missing (FFmpeg, Pillow)

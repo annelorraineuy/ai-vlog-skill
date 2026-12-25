@@ -1,6 +1,6 @@
 ---
 name: make-vlog
-description: Turn someone's family or trip phone videos into a warm vlog-style 9:16 reel for Instagram Reels, TikTok or YouTube Shorts. Use when someone types /make-vlog or asks for a vlog, reel, recap or highlight video from their clips. Asks a few friendly questions first, sets up its own tools, shows a storyboard and a 4-second preview, then makes the full-quality video for them to post. Built for beginners on a phone.
+description: Turn someone's phone videos (a trip, a day out, everyday or family moments) into a warm vlog-style 9:16 reel for Instagram Reels, TikTok or YouTube Shorts. Use when someone types /make-vlog or asks for a vlog, reel, recap or highlight video from their clips. Asks a few friendly questions first, sets up its own tools, shows a storyboard and a 4-second preview, then makes the full-quality video for them to post. Built for beginners on a phone.
 compatibility: Needs Claude's code execution with network access to package managers (installs FFmpeg from PyPI if missing). Works in Claude on web, desktop, iOS and Android, and in Claude Code. Nothing is installed on the person's device.
 metadata:
   version: "4.0"
