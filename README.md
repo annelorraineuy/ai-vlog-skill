@@ -49,14 +49,14 @@ Two short rounds, each with a suggested answer, so you can just say "defaults".
 7. Color: natural, a touch warmer, warm film, or no change
 8. Opening: a title over your best moment, a 70s retro title, a text-message chat, or a typed "POV" line
 9. What the title should say
-10. Optional extras: soft sound effects, a split-screen collage, slow motion
+10. Optional extras: soft sound effects, hand-drawn doodles, a split-screen collage, slow motion
 
 ## How it works
 
 1. **Claude watches every clip** and picks the best moments.
 2. **You see a storyboard:** one picture per shot with its text, plus the first 4 seconds as a quick low-quality video.
 3. **You say what to change,** and Claude updates it until you're happy.
-4. **Claude makes the full video** in high quality, ready to download and post.
+4. **Claude makes the full video** in high quality, checks it (size, sound, first frame, pacing), and hands it over ready to download and post.
 
 Claude never posts anything for you.
 
@@ -71,6 +71,10 @@ Claude chat takes files up to **30 MB each** and **about 20 at a time**. That's 
 **iPhone:**
 1. Optional: in Photos, open a video, tap **Edit**, drag the yellow ends to trim, then **Done** and **Save Video as New Clip**.
 2. In your Claude chat, tap **+**, then **Photos**, pick your clips, and send.
+
+**Videos in Google Photos:** select them in the Google Photos app, tap **Share**, and pick Claude. Or tap **⋮** then **Download** first (on iPhone, **Share**, then **Save to device**), then send them from your phone's gallery.
+
+**On a computer:** drag the files into the chat. With Claude Code, just tell Claude which folder they're in; there's no size limit there.
 
 **Tip for your next trip:** record in 1080p (iPhone: Settings, Camera, Record Video, 1080p HD at 30 fps). Files are smaller and work right away. iPhone HDR videos are fine; Claude converts them so the colors don't look washed out.
 
@@ -116,8 +120,10 @@ If a person shared this link and asked for a vlog or reel:
 ## What's inside
 
 - `skills/make-vlog/SKILL.md`: the steps the AI follows.
-- `skills/make-vlog/references/`: the exact questions, phone steps, setup help and the style guide.
-- `skills/make-vlog/scripts/`: helpers for the setup check, watching clips, style sample pictures, building the video from a plan, safe text placement and export size.
+- `skills/make-vlog/references/`: the exact questions, how to get clips in from an iPhone, Android, Google Photos or a computer, setup help, the style guide, a research-based guide to the first 4 seconds and what makes people watch and share, and how the color looks and doodles work.
+- `skills/make-vlog/assets/looks/`: the color looks (natural, a touch warmer, warm film) and the phone-HDR fix, as plain FFmpeg filter files you can tweak.
+- `skills/make-vlog/scripts/`: helpers for the setup check, watching clips, style sample pictures, hand-drawn doodles, building the video from a plan, safe text placement, export size, and an automatic check of the finished video.
+- `skills/make-vlog/evals/`: 8 test cases with pass/fail checks for the things that matter most (asks before editing, storyboard before full quality, hidden faces and names, never posts, HDR, size limit, the first 4 seconds). They use made-up test clips from `scripts/make_test_clips.py`, and Claude Code can run them from the `skills/make-vlog` folder with `claude plugin eval . --allow-tools Write,Edit,Bash --scaffold`.
 - `skills/make-vlog/assets/fonts/`: DM Serif Display, Poppins, Caveat, Shrikhand and Inter (SIL Open Font License) and Special Elite (Apache License 2.0). License files are included.
 - `make-vlog.zip`: the same skill, packed for uploading to Claude.
 

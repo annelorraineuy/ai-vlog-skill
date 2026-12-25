@@ -1,0 +1,1 @@
+eq=contrast=1.03:saturation=1.04,curves=all='0/0.01 0.5/0.505 1/0.985'

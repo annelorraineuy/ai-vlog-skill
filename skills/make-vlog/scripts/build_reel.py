@@ -11,9 +11,10 @@ this script does all the FFmpeg work.
 Plan format (all keys optional except clips_dir and shots):
 {
   "clips_dir": "/path/to/uploads",
-  "look": "natural" | "warmer" | "film" | "none",          default "warmer"
+  "look": "natural" | "warmer" | "film" | "none",          default "warmer" (files in assets/looks)
   "audio": "keep" | "mute",                                  default "keep"
   "sound_effects": true,                                     clicks/dings under chat or typed openers
+  "end": "loop" | "fade",                                    default "loop": end on the action, no fade to black
   "hook": {"type": "title" | "chat" | "pov" | "none",
            "messages": [{"from": "them", "text": "where are you??"},
                         {"from": "me", "text": "you won't believe this"}],
@@ -27,7 +28,9 @@ Plan format (all keys optional except clips_dir and shots):
      "speed": 1.0,                       0.5 = half-speed slow-mo (clip sound is muted)
      "caption": "lots of dessert", "sub": "", "text_pos": "bottom",
      "place": "Old Town", "place_sub": "Lisbon",
-     "gain_db": 0},
+     "gain_db": 0,
+     "push": 0.12,                      gentle push-in zoom over the first 0.6 s (fill shots)
+     "doodles": [{"kind": "star", "x": 820, "y": 520, "size": 46}, {"kind": "word", "text": "whoa!", "x": 540, "y": 420}]},
     {"collage": [{"clip": "a.mp4", "in": 3}, {"clip": "b.mp4", "in": 1}, {"clip": "c.mp4", "in": 0}],
      "dur": 3.0, "caption": "beach day"}
   ]
@@ -50,23 +53,19 @@ import overlays as ov  # noqa: E402
 import reelkit  # noqa: E402
 
 FPS = 30
-LOOKS = {
-    "none": "",
-    "natural": "eq=contrast=1.03:saturation=1.04,curves=all='0/0.01 0.5/0.505 1/0.985'",
-    "warmer": ("colortemperature=temperature=5200:mix=0.6,huesaturation=colors=b+c:saturation=-0.28,"
-               "eq=contrast=1.04:saturation=1.02,curves=all='0/0.015 0.5/0.515 1/0.975'"),
-    "film": ("curves=all='0/0.04 0.5/0.52 1/0.97',colorbalance=rs=0.05:gs=0.01:bs=-0.05:rm=0.06:gm=0.02:"
-             "bm=-0.07:rh=0.03:gh=0.01:bh=-0.04,eq=saturation=1.03:contrast=1.03,vignette=PI/7,noise=alls=5:allf=t"),
-}
+LOOKS_DIR = Path(__file__).resolve().parent.parent / "assets" / "looks"
+
+
+def _load(name: str) -> str:
+    p = LOOKS_DIR / f"{name}.txt"
+    return p.read_text().strip() if p.exists() else ""
+
+
+# Color looks live as plain FFmpeg filter files in assets/looks (see references/looks.md).
+LOOKS = {name: _load(name) for name in ("none", "natural", "warmer", "film")}
 # Phone HDR (iPhone HLG / Dolby Vision, some Android HDR10) looks grey and washed out
 # unless it is tone-mapped to normal video first.
-HDR_TO_SDR = {
-    "arib-std-b67": ("zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100,format=gbrpf32le,"
-                     "zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"
-                     "curves=all='0/0 0.25/0.29 0.5/0.57 0.75/0.80 1/0.97'"),
-    "smpte2084": ("zscale=tin=smpte2084:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=100,format=gbrpf32le,"
-                  "zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"),
-}
+HDR_TO_SDR = {"arib-std-b67": _load("hdr-hlg-to-sdr"), "smpte2084": _load("hdr-pq-to-sdr")}
 
 
 def run(args):
@@ -89,7 +88,8 @@ class Plan:
     def __init__(self, path):
         self.p = json.loads(Path(path).read_text())
         self.dir = Path(self.p.get("clips_dir", "."))
-        self.look = LOOKS.get(self.p.get("look", "warmer"), LOOKS["warmer"])
+        look = self.p.get("look", "warmer")
+        self.look = LOOKS[look] if look in LOOKS else (_load(look) or LOOKS["warmer"])
         self.keep_audio = self.p.get("audio", "keep") != "mute"
         self.shots = self.p["shots"]
         self._probe = {}
@@ -147,7 +147,9 @@ class Plan:
                  f"boxblur=40:2,eq=brightness=-0.08[bg];[b]scale={W}:-2[fg];[bg][fg]overlay=0:(H-h)/2,"
                  f"{self.grade()}setsar=1,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[v]")
         else:
-            v = (f"{base}scale={int(W * z)}:{int(H * z)}:force_original_aspect_ratio=increase,"
+            push = s.get("push", 0)
+            pz = (f"scale=w='trunc(iw*(1+{push}*min(t/0.6\\,1))/2)*2':h=-2:eval=frame," if push else "")
+            v = (f"{base}scale={int(W * z)}:{int(H * z)}:force_original_aspect_ratio=increase,{pz}"
                  f"crop={W}:{H}:(iw-{W})*{fx}:(ih-{H})*{fy},{self.grade()}setsar=1,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[v]")
         return [], v
 
@@ -267,6 +269,25 @@ class Plan:
                              f"{last}[l{k}]overlay=enable='between(t,{t0:.3f},{t1:.3f})':eof_action=pass[o{k}]")
                 last = f"[o{k}]"
                 k += 1
+            import doodles
+            for si, s_ in enumerate(shots):
+                items = s_.get("doodles")
+                if not items:
+                    continue
+                t0 = s_["_start"]
+                t1 = min(t0 + s_["_out"], total)
+                for n, fr in enumerate(doodles.frames(items, si)):
+                    fr.save(os.path.join(td, f"dd{si}_{n}.png"))
+                from safe_area import check
+                issues = check(os.path.join(td, f"dd{si}_0.png"))
+                if issues:
+                    warn.append(f"doodles on shot {si + 1}: " + "; ".join(issues))
+                inputs += ["-stream_loop", "-1", "-framerate", "8", "-i", os.path.join(td, f"dd{si}_%d.png")]
+                chain.append(f"[{k}:v]format=rgba,scale={W}:{H},fps={FPS},trim=duration={total:.3f},setpts=PTS-STARTPTS,"
+                             f"fade=t=in:st={t0:.3f}:d=0.15:alpha=1,fade=t=out:st={max(t0, t1 - 0.2):.3f}:d=0.2:alpha=1[l{k}];"
+                             f"{last}[l{k}]overlay=enable='between(t,{t0:.3f},{t1:.3f})':eof_action=pass[o{k}]")
+                last = f"[o{k}]"
+                k += 1
             # sound: clip audio (+ optional effects), evened out, same length as the video
             afil = "[0:a]"
             if self.p.get("sound_effects", True) and anim:
@@ -277,9 +298,13 @@ class Plan:
                 afil = "[am]"
                 k += 1
             norm = "loudnorm=I=-16:TP=-1.5:LRA=11," if self.keep_audio else ""
-            chain.append(f"{afil}{norm}afade=t=out:st={max(0, total - 0.6):.3f}:d=0.6,apad,atrim=0:{total:.3f}[aout]")
-            vend = f"{last}fade=t=out:st={max(0, total - 0.6):.3f}:d=0.6,format=yuv420p[vout]" if not until \
-                else f"{last}format=yuv420p[vout]"
+            # Ending: "loop" (default) ends on the action with only a tiny sound fade, so the replay
+            # feels seamless; "fade" fades picture and sound out over 0.6 s.
+            fade_end = self.p.get("end", "loop") == "fade" and not until
+            afd = 0.6 if fade_end else 0.08
+            chain.append(f"{afil}{norm}afade=t=out:st={max(0, total - afd):.3f}:d={afd},apad,atrim=0:{total:.3f}[aout]")
+            vend = (f"{last}fade=t=out:st={max(0, total - 0.6):.3f}:d=0.6,format=yuv420p[vout]" if fade_end
+                    else f"{last}format=yuv420p[vout]")
             chain.append(vend)
             enc = ["-preset", "veryfast", "-crf", "27"] if fast else ["-preset", "medium", "-crf", "19"]
             if max_mb and not fast:
@@ -330,7 +355,13 @@ class Plan:
                 for t0, t1, img in layers:
                     if t0 <= mid < t1:
                         im.alpha_composite(img)
-                tiles.append((i + 1, s["_out"], s.get("caption", "") or s.get("place", ""), im.convert("RGB").resize((tw, th))))
+                if s.get("doodles"):
+                    import doodles
+                    im.alpha_composite(doodles.render(s["doodles"], i * 7))
+                label = s.get("caption", "") or s.get("place", "")
+                if not label and i == 0:
+                    label = self.p.get("hook", {}).get("type", "title") + " opening"
+                tiles.append((i + 1, s["_out"], label, im.convert("RGB").resize((tw, th))))
         rows = math.ceil(len(tiles) / cols)
         lab = 40
         sheet = Image.new("RGB", (cols * (tw + 10) + 10, rows * (th + lab + 10) + 10), (24, 24, 24))
@@ -343,6 +374,26 @@ class Plan:
             d.text((x + 4, y + th + 6), f"{num}  {dur:.1f}s  {cap[:22]}", fill=(240, 240, 240), font=f)
         sheet.save(out_path, quality=85)
         print(f"{out_path}: {len(tiles)} shots, {self.total:.1f}s total")
+        # Same text checks as a render, so problems show up before the storyboard goes out.
+        from safe_area import check
+        with tempfile.TemporaryDirectory() as td:
+            for t0, t1, img in layers:
+                png = os.path.join(td, "t.png")
+                img.save(png)
+                issues = check(png)
+                if issues:
+                    print(f"SAFE AREA: text at {t0:.1f}s: " + "; ".join(issues))
+            for i, s in enumerate(self.shots):
+                if s.get("doodles"):
+                    import doodles
+                    doodles.render(s["doodles"], 0).save(png)
+                    issues = check(png)
+                    if issues:
+                        print(f"SAFE AREA: doodles on shot {i + 1}: " + "; ".join(issues))
+                if s.get("frame") == "blur" and (s.get("caption") or s.get("place")) and s.get("text_pos", "bottom") != "top":
+                    print(f"TEXT: shot {i + 1} is a blur frame; text at '{s.get('text_pos', 'bottom')}' may sit on the clip, use top")
+        for w in getattr(self, "text_warnings", []):
+            print("TEXT:", w)
 
 
 def stream_lengths(path):
@@ -365,7 +416,9 @@ def review_sheet(video, out, fps=2.0):
     import inventory
     info = reelkit.probe(video)
     n = inventory.sheet(Path(video), info, Path(out), 1 / fps)
-    print(f"{out}: {n} frames at {fps}/s")
+    o = Path(out)
+    files = [o] if o.exists() else sorted(o.parent.glob(f"{o.stem}_*{o.suffix}"))
+    print(f"{', '.join(str(f) for f in files)}: {n} frames at {fps}/s")
 
 
 def main():

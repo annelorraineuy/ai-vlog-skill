@@ -1,6 +1,6 @@
 {
   "name": "ai-vlog-skill",
   "description": "Type /make-vlog to turn your phone videos into a warm vlog-style vertical reel: a few friendly questions, a storyboard and 4-second preview, then the full-quality video you post yourself.",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "MIT"
 }

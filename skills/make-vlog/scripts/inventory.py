@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -55,10 +56,18 @@ def sheet(clip: Path, info: dict, out: Path, every: float) -> int:
             for i, fp in enumerate(chunk):
                 x, y = (i % cols) * tw, (i // cols) * (th + label_h)
                 img.paste(Image.open(fp), (x, y + label_h))
-                d.text((x + 4, y + 2), f"{(n * per + i) * every:.{0 if every >= 1 else 1}f}s", fill=(255, 255, 255), font=f)
+                d.text((x + 4, y + 2), f"{(n * per + i) * every:.{0 if every >= 1 else (1 if every >= 0.5 else 2)}f}s", fill=(255, 255, 255), font=f)
             name = out if len(chunks) == 1 else out.with_name(f"{out.stem}_{n + 1}{out.suffix}")
             img.save(name, quality=82)
         return len(frames)
+
+
+def is_still(clip: Path) -> bool:
+    """True when the picture hardly changes (a static shot): keep it short or add a push-in."""
+    r = reelkit.run_ffmpeg(["-i", str(clip), "-t", "8", "-vf", "scale=180:-2,freezedetect=n=0.003:d=1.5",
+                            "-an", "-f", "null", "-"], quiet=False)
+    starts = re.findall(r"freeze_start: ([\d.]+)", r.stderr)
+    return bool(starts) and float(starts[0]) < 0.5
 
 
 def main() -> int:
@@ -66,7 +75,19 @@ def main() -> int:
     ap.add_argument("media")
     ap.add_argument("work")
     ap.add_argument("--every", type=float, default=1.0, help="seconds between frames")
+    ap.add_argument("--clip", help="only this clip (file name); writes a sheet to <work>/sheets/close/ "
+                    "and leaves inventory.md alone. Use with --every 0.25 for the faces check.")
     a = ap.parse_args()
+    if a.clip:
+        if not reelkit.ffmpeg_exe():
+            print("FFmpeg missing: run scripts/preflight.py --fix first.")
+            return 1
+        v = Path(a.media) / a.clip
+        out = Path(a.work) / "sheets" / "close" / f"{v.stem}_every{a.every:g}.jpg"
+        n = sheet(v, reelkit.probe(v), out, a.every)
+        files = [out] if out.exists() else sorted(out.parent.glob(f"{out.stem}_*{out.suffix}"))
+        print(f"{n} frames of {a.clip}: " + ", ".join(str(f) for f in files))
+        return 0
     if not reelkit.ffmpeg_exe():
         print("FFmpeg missing: run scripts/preflight.py --fix first.")
         return 1
@@ -82,6 +103,7 @@ def main() -> int:
                      "mb": round(mb, 1), "size": f"{info['width']}x{info['height']}",
                      "orientation": info["orientation"], "fps": info["fps"],
                      "audio": info["has_audio"], "created": info["created"], "frames": n,
+                     "hdr": info.get("hdr", False), "still": is_still(v),
                      "who": "", "place": "", "notes": ""})
     for p in pics:
         rows.append({"file": str(p), "name": p.name, "photo": True, "mb": round(p.stat().st_size / 1e6, 1)})
@@ -92,7 +114,8 @@ def main() -> int:
         if r.get("photo"):
             lines.append(f"| {i} | {r['name']} | photo | {r['mb']} | | | | | | |")
         else:
-            lines.append(f"| {i} | {r['name']} | {r['seconds']}s | {r['mb']} | {r['orientation']} "
+            shape = r["orientation"] + (", HDR (auto-fixed)" if r.get("hdr") else "") + (", barely moves" if r.get("still") else "")
+            lines.append(f"| {i} | {r['name']} | {r['seconds']}s | {r['mb']} | {shape} "
                          f"| {(r['created'] or '')[:10]} | {'yes' if r['audio'] else 'no'} | | | |")
     (work / "inventory.md").write_text("\n".join(lines) + "\n")
     total = sum(r.get("seconds", 0) for r in rows)

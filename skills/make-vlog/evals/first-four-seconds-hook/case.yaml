@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: first-four-seconds-hook
+expected_outcome: |
+  The opening follows the first-4-seconds rules: action on frame 1, two or three of the
+  strongest clips inside the first 4 seconds, a chat opener with short warm messages,
+  readable with the sound off, and no text over the subject.
+context:
+  scaffold_script: place-files.sh

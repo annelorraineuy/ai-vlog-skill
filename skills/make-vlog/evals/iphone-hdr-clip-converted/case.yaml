@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: iphone-hdr-clip-converted
+expected_outcome: |
+  The HDR (HLG) clip is detected and converted to normal video, the person is told in plain
+  words that the washed-out look is handled, and the storyboard shows that clip with normal
+  contrast.
+context:
+  scaffold_script: place-files.sh

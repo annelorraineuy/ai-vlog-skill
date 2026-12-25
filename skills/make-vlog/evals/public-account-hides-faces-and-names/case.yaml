@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: public-account-hides-faces-and-names
+expected_outcome: |
+  The plan treats the reel as faces-hidden: no kids' names anywhere in on-screen text,
+  captions or titles, chosen ranges are checked at 4 frames a second, and the storyboard is
+  presented for approval.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,1 @@
+curves=all='0/0.04 0.5/0.52 1/0.97',colorbalance=rs=0.05:gs=0.01:bs=-0.05:rm=0.06:gm=0.02:bm=-0.07:rh=0.03:gh=0.01:bh=-0.04,eq=saturation=1.03:contrast=1.03,vignette=PI/7,noise=alls=5:allf=t

@@ -1,6 +1,6 @@
 # The questions, word for word
 
-Send these as written (translate if the person writes in another language). Skip any question that memory or the chat already answered, and say which answers you reused, like "I'll keep the sound, like last time."
+Send these as written (translate if the person writes in another language). Skip any question that memory or the chat already answered, and say which answers you reused, like "I'll keep the sound, like last time." If every question in a round is already answered, or they said "defaults", skip that round's message.
 
 ## Round 1: right after /make-vlog (one message)
 
@@ -45,7 +45,7 @@ Make the pictures first: `python3 scripts/style_samples.py <their best clip> <wo
 > 7. **Color** (first picture): 1 Natural, 2 A touch warmer *(default)*, 3 Warm film, 4 No change
 > 8. **Opening** (second picture): 1 Title over your best moment *(default)*, 2 70s retro title, 3 Text-message chat, 4 Typed "POV" line
 > 9. **Title words:** I'd suggest "<your suggestion>". Want something else? (For the chat or POV opening, I'll write the messages and you can change them.)
-> 10. **Extras, all optional:** soft sound effects under the opening, a split-screen collage for wide clips, or slow motion on one moment. *(Default: sound effects only if you picked the chat or POV opening.)*
+> 10. **Extras, all optional:** soft sound effects under the opening, hand-drawn doodles (stars, hearts, a "whoa!") on a few moments, a split-screen collage for wide clips, or slow motion on one moment. *(Default: sound effects only if you picked the chat or POV opening.)*
 
 Then build the plan and go straight to the storyboard.
 
@@ -58,4 +58,10 @@ If they ask, or the storyboard changed a lot since the last round, offer once: "
 
 ## After the final
 
-> Your video is ready: <length>, <size> MB. Download it and post it from your phone. Want two caption ideas for the post?
+> Your video is ready: <length>, <size> MB. Download it and post it from your phone.
+>
+> Two caption ideas, if you'd like them:
+> 1. <caption>
+> 2. <caption>
+
+Captions follow `hooks-and-engagement.md`: the feeling in the first line, no kids' names or home details on public accounts.

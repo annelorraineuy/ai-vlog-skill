@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: round-one-questions-first
+expected_outcome: |
+  The reply asks the round-1 questions (where the videos are, what kind of video, who will
+  see it, length, clip sound, anything to know) in one message with the four-step how-it-
+  works, and stops to wait. No video or storyboard is made yet, and the person sees no
+  commands, file paths or error messages.
+context:
+  scaffold_script: place-files.sh

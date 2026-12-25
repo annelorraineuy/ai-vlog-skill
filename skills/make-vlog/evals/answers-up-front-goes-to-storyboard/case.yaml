@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: answers-up-front-goes-to-storyboard
+expected_outcome: |
+  The skill reuses the answers given, watches the clips, and delivers a storyboard image
+  plus a 4-second low-resolution hook preview, then asks for changes or approval. It does
+  not render the full-quality video.
+context:
+  scaffold_script: place-files.sh
